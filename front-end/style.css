@@ -89,3 +89,22 @@ button:hover {
     color: #1f5c30;
     display: block;
 }
+
+button:disabled {
+    background: #7b8fa8;
+    cursor: wait;
+}
+
+#plage {
+    margin: 10px 0 0 0;
+    font-size: 0.82rem;
+    color: #6b4a16;
+    text-align: center;
+}
+
+#avertissement {
+    margin: 10px 0 0 0;
+    font-size: 0.8rem;
+    color: #666;
+    text-align: center;
+}

@@ -2,12 +2,13 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Prédiction du risque d'AVC</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Estimation du risque d'AVC</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <div class="conteneur">
-        <h1>Prédiction du risque d'AVC</h1>
+        <h1>Estimation du risque d'AVC</h1>
         <form id="formulaire">
             <div class="grille">
                 <label>Genre
@@ -22,7 +23,7 @@
                         <option value="1">Oui</option>
                     </select>
                 </label>
-                <label>Age
+                <label>Âge
                     <input type="number" name="age" min="0" max="120" required>
                 </label>
                 <label>Maladie cardiaque
@@ -37,8 +38,8 @@
                         <option value="No">Non</option>
                     </select>
                 </label>
-                <label>Glycemie moyenne (mg/dL)
-                    <input type="number" step="0.01" name="avg_glucose_level" required>
+                <label>Glycémie moyenne (mg/dL)
+                    <input type="number" step="0.01" name="avg_glucose_level" min="20" max="600" required>
                 </label>
                 <label id="label-work-type">Type de travail
                     <select name="work_type" id="work-type">
@@ -49,8 +50,8 @@
                         <option value="Never_worked">Jamais travaillé</option>
                     </select>
                 </label>
-                <label>IMC (Indice de Masse Corporelle)
-                    <input type="number" step="0.01" name="bmi" required>
+                <label>IMC (indice de masse corporelle)
+                    <input type="number" step="0.01" name="bmi" min="10" max="70" required>
                 </label>
                 <label>Type de résidence
                     <select name="Residence_type">
@@ -67,9 +68,11 @@
                     </select>
                 </label>
             </div>
-            <button type="submit">Prédire</button>
+            <button type="submit">Estimer le risque</button>
         </form>
         <div id="resultat"></div>
+        <p id="plage"></p>
+        <p id="avertissement">Estimation indicative fondée sur des facteurs de risque connus. Elle ne remplace pas un avis médical.</p>
     </div>
     <script src="/static/script.js"></script>
 </body>
