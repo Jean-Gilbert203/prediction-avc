@@ -1,12 +1,10 @@
 import pandas as pd
 import joblib
-from fastapi import FastAPI
-from pydantic import BaseModel
-from pydantic import BaseModel, Field
-from fastapi import HTTPException
 import logging
+from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
 
 
@@ -40,11 +38,11 @@ class Patient(BaseModel):
     hypertension: int = Field(..., ge=0, le=1)
     heart_disease: int = Field(..., ge=0, le=1)
     ever_married: str = Field(..., pattern="^(Yes|No)$")
-    work_type: str
+    work_type: str = Field(..., pattern="^(Private|Self-employed|Govt_job|children|Never_worked)$")
     Residence_type: str = Field(..., pattern="^(Urban|Rural)$")
-    avg_glucose_level: float = Field(..., gt=0)
-    bmi: float = Field(..., gt=0)
-    smoking_status: str
+    avg_glucose_level: float = Field(..., ge=20, le=600)
+    bmi: float = Field(..., ge=10, le=70)
+    smoking_status: str = Field(..., pattern="^(never smoked|formerly smoked|smokes|Unknown)$")
 
 
 
@@ -52,7 +50,7 @@ class Patient(BaseModel):
 def predict(patient: Patient):
     try:
         logger.info(f"Requete recue : age={patient.age}, hypertension={patient.hypertension}")
-        df = pd.DataFrame([patient.dict()])
+        df = pd.DataFrame([patient.model_dump()])
 
         colonnes_categorielles = ['gender', 'ever_married', 'work_type',
                                 'Residence_type', 'smoking_status']
