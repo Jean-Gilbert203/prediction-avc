@@ -5,6 +5,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+import os
+from datetime import datetime
+from fastapi.responses import HTMLResponse
 
 
 
@@ -71,6 +74,18 @@ def predict(patient: Patient):
         else:
             niveau_risque = "faible"
         logger.info(f"Prediction : stroke_risque={int(prediction)}, probabilite={round(float(probabilite),4)}")
+
+        log_entry = patient.model_dump()
+        log_entry["timestamp"] = datetime.now().isoformat()
+        log_entry["stroke_risque"] = int(prediction)
+        os.makedirs("monitoring", exist_ok=True)
+        pd.DataFrame([log_entry]).to_csv(
+            "monitoring/logs_production.csv",
+            mode="a",
+            header=not os.path.exists("monitoring/logs_production.csv"),
+            index=False
+        )
+
         return {
             "stroke_risque": int(prediction),
             "probabilite": round(float(probabilite), 4),
@@ -78,4 +93,35 @@ def predict(patient: Patient):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur de prediction : {str(e)}")
+
+
+@app.get("/monitoring", response_class=HTMLResponse)
+def monitoring():
+    chemin_log = "monitoring/logs_production.csv"
+    if not os.path.exists(chemin_log):
+        return "<h1>Pas encore de logs</h1><p>Faites quelques prédictions d'abord.</p>"
+
+    try:
+        actuel = pd.read_csv(chemin_log)
+        if len(actuel) < 10:
+            return (f"<h1>Pas assez de logs</h1><p>{len(actuel)} requête(s) enregistrée(s), "
+                    "il en faut au moins 10 (idéalement 15).</p>")
+
+        from evidently import Report
+        from evidently.presets import DataDriftPreset
+
+        ref = pd.read_csv("data/healthcare-dataset-stroke-data.csv")
+        ref = ref.drop(columns=["id", "stroke"]).dropna()
+        ref = ref[ref["gender"] != "Other"]
+
+        cols = [c for c in ref.columns if c in actuel.columns]
+
+        report = Report([DataDriftPreset()])
+        snapshot = report.run(actuel[cols], ref[cols])
+        snapshot.save_html("monitoring/rapport_drift.html")
+        with open("monitoring/rapport_drift.html", "r", encoding="utf-8") as f:
+            return f.read()
+    except Exception as e:
+        logger.exception("Erreur monitoring")
+        return f"<h1>Erreur de monitoring</h1><pre>{type(e).__name__}: {e}</pre>"
 
